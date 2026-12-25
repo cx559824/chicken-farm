@@ -18,6 +18,13 @@ assert(qty('Plastic poultry net', L) * 50 >= 40 + 23, 'net covers boundary and d
 for (const n of Object.keys(P.OWN)) assert(items.find(i => i[0] === n)?.[2] > 0, 'own material ' + n);
 assert(P.BANANAS.every(([x, y]) => x > 0.5 && x < P.DIVIDERS[0] - 0.5 && y > 0.5 && y < P.RANGE_TOP - 0.5), 'bananas in paddock A');
 for (const [x, y] of P.COCONUTS) assert(Math.hypot(x - Math.min(10, Math.max(0, x)), y - Math.min(10, Math.max(0, y))) >= P.CLEAR, 'coconut tree too close');
+// Breeding: the flock fits the perches, the brooder fits a batch, the pens stay in the lot and apart, and the house does fill up.
+assert(P.FULL && P.FLOCK.every(r => r.grown <= L.birds + 0.01) && Math.max(...P.FLOCK.map(r => r.eggs)) < L.hens * 0.7 * 31, 'flock projection');
+const size = r => (r.x1 - r.x0) * (r.y1 - r.y0), pens = [P.SICK, P.BROODER, P.HALFWAY, P.BREED_PEN];
+assert(P.PLAN.tray * P.PLAN.hatch / size(P.BROODER) <= 15 && P.PLAN.chicks / size(P.BROODER) <= 15, 'brooder room');
+pens.forEach((a, i) => { assert(a.x0 > 0 && a.x1 < 10 && a.y0 > 0 && a.y1 < 10); pens.slice(i + 1).forEach(b => assert(a.x1 <= b.x0 || b.x1 <= a.x0 || a.y1 <= b.y0 || b.y1 <= a.y0, 'pens overlap')); });
+assert.equal(P.batteryHours(20, 0.5), 3, 'battery sum: 20 Ah x 12 V x half / 40 W'); assert.equal(P.TOOLS.filter(t => t[0] === 'buy').length, 3, 'three tools to buy');
+for (const o of Object.values(P.OPTS)) for (const i of P.layoutDay(o).items) { const m = i.label && /^([\d.]+) m$/.exec(i.label); if (m && i.a) assert(near(Math.hypot(i.a[0] - i.b[0], i.a[1] - i.b[1]), +m[1], 0.006), 'layout label ' + i.label); }
 for (const o of Object.values(P.OPTS)) {
   const a = P.areas(o), r = P.rain(o), ro = o.roosts, ne = o.nests, parts = P.parts(o).flatMap(g => g.items);
   assert(near(a.A + a.B + a.C + a.apron + a.coop + a.compost + a.service, 100), 'areas add up to 100 sqm');
@@ -27,7 +34,7 @@ for (const o of Object.values(P.OPTS)) {
   assert(ro.y0 + ro.len <= P.COOP.y1, 'perches fit the depth');
   assert(r.driestPerDay > r.needHigh, `${o.key} south roof covers the driest average month`);
   for (const [f, t, label] of P.dims(o)) assert(near(Math.hypot(t[0] - f[0], t[1] - f[1]), parseFloat(label), 0.01), `dim ${label}`);
-  assert.equal(qty('pullets', o), o.hens); assert(o.key === 'lean' ? qty('Used GI', o) >= o.sheets * 2 : qty('Corrugated', o) === o.sheets * 2, 'roof sheets');
+  if (o.key === 'std') assert.equal(qty('pullets', o), o.hens); assert(o.key === 'lean' ? qty('Used GI', o) >= o.sheets * 2 : qty('Corrugated', o) === o.sheets * 2, 'roof sheets');
   assert(!parts.some(p => /undefined|NaN/.test(p.d)));
   // The exported model must hold every labelled part at its stage, and the right number of hens.
   const b = readFileSync(new URL('public/' + o.model, root)), j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)));

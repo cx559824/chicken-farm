@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { BANANAS, COCONUTS, LOOK, SLAB, COOP, APRON, COMPOST, DIVIDERS, RANGE_TOP, FENCE_H, GATE, eaveH, ridgeH, overhang, groundY } from '../src/plan.js';
+import { BANANAS, BREED_PEN, BROODER, COCONUTS, HALFWAY, LOOK, NIGHT_BOX, PLAN, SICK, SLAB, COOP, APRON, COMPOST, DIVIDERS, RANGE_TOP, FENCE_H, GATE, eaveH, ridgeH, overhang, groundY } from '../src/plan.js';
 import { W, V, UP } from '../src/space.js';
 
 const WOOD = '#8a6a48', PALE = '#b8935f', GI = '#aab4bb', CONC = '#b9b4aa', BLUE = '#2f6fb5', LEAF = '#4c8a35';
@@ -93,25 +93,71 @@ function Net({ x0, x1, y0, y1, h, frond }) {
     <Face color={frond ? '#ffffff' : '#1f4030'} map={frond && FROND} mat={frond ? { roughness: 1 } : { transparent: true, opacity: 0.62, depthWrite: false }} pts={[[x0, h, y0], [x1, h, y0], [x1, h, y1], [x0, h, y1]]} /></>;
 }
 
-const henGeo = (() => {
+// One low-poly bird, in the colours given: body, neck, tail.
+const birdGeo = (body, neck, tail, comb = 1) => {
   const c = (g, color) => { const n = g.index ? g.toNonIndexed() : g, k = new THREE.Color(color); n.setAttribute('color', new THREE.Float32BufferAttribute([...Array(n.attributes.position.count)].flatMap(() => [k.r, k.g, k.b]), 3)); return n; };
   const ball = (r, s, p, color) => c(new THREE.SphereGeometry(r, 10, 8).scale(...s).translate(...p), color);
   return mergeGeometries([
-    ball(0.12, [1.25, 0.95, 0.9], [0, 0.2, 0], '#a4552a'), ball(0.06, [1, 1.5, 1], [0.13, 0.31, 0], '#b5642f'), ball(0.045, [1, 1, 1], [0.15, 0.39, 0], '#b5642f'),
-    ball(0.025, [1.2, 1, 0.4], [0.15, 0.435, 0], '#d2281e'), ball(0.018, [1.6, 0.7, 0.7], [0.2, 0.385, 0], '#e8b44a'), ball(0.075, [1, 1.2, 0.45], [-0.15, 0.28, 0], '#7d3d1c'),
+    ball(0.12, [1.25, 0.95, 0.9], [0, 0.2, 0], body), ball(0.06, [1, 1.5, 1], [0.13, 0.31, 0], neck), ball(0.045, [1, 1, 1], [0.15, 0.39, 0], neck),
+    ball(0.025 * comb, [1.2, 1, 0.4], [0.15, 0.435, 0], '#d2281e'), ball(0.018, [1.6, 0.7, 0.7], [0.2, 0.385, 0], '#e8b44a'), ball(0.075 * comb, [1, 1.2, 0.45], [-0.15, 0.28, 0], tail),
     c(new THREE.CylinderGeometry(0.009, 0.009, 0.12, 5).translate(0.01, 0.06, 0.04), '#e0b050'), c(new THREE.CylinderGeometry(0.009, 0.009, 0.12, 5).translate(0.01, 0.06, -0.04), '#e0b050'),
   ]);
-})();
-const feather = new THREE.MeshStandardMaterial({ name: 'hen', vertexColors: true, roughness: 0.85 });
-function Hens({ n }) {
+};
+const chickGeo = (() => { const g = mergeGeometries([new THREE.SphereGeometry(0.042, 8, 6).scale(1.15, 0.95, 0.95).translate(0, 0.045, 0), new THREE.SphereGeometry(0.026, 8, 6).translate(0.035, 0.09, 0)]); return g; })();
+const feather = new THREE.MeshStandardMaterial({ name: 'hen', vertexColors: true, roughness: 0.85 }), down = new THREE.MeshStandardMaterial({ name: 'chick', color: '#f0c65a', roughness: 0.9 });
+const redHen = birdGeo('#a4552a', '#b5642f', '#7d3d1c'), rooster = birdGeo('#8f3a1c', '#c0622a', '#1f2d2a', 1.6), young = birdGeo('#b8693a', '#bf7a48', '#8a4a28', 0.6);
+// n birds spread over the plan boxes [x0, x1, y0, y1], in order: where(k) picks the box. Same spots every time.
+function Birds({ n, where, geo = redHen, mat = feather, size = 1, lift = 0.02, name, seed = 1 }) {
   return [...Array(n)].map((_, k) => {
-    const f = s => { const v = Math.sin((k + 1) * s) * 43758.5; return v - Math.floor(v); };
-    // A few on the apron, the rest in the two open paddocks. C is resting.
-    const [x0, x1, y0, y1] = k % 6 === 0 ? [4.3, 7.1, 5.6, 6.1] : k % 2 ? [0.4, 3, 0.8, 5.2] : [3.7, 6.3, 0.8, 5.0];
-    const x = x0 + f(12.99) * (x1 - x0), y = y0 + f(78.23) * (y1 - y0);
-    return <mesh key={k} name={`Hen_${k + 1}`} geometry={henGeo} material={feather} position={W([x, groundY(y) + 0.02, y])} rotation={[0, f(37.7) * 6.28, 0]} />;
+    const f = s => { const v = Math.sin((k + seed) * s) * 43758.5; return v - Math.floor(v); }, [x0, x1, y0, y1] = where(k), x = x0 + f(12.99) * (x1 - x0), y = y0 + f(78.23) * (y1 - y0);
+    return <mesh key={k} name={`${name}_${k + 1}`} geometry={geo} material={mat} scale={size} position={W([x, groundY(y) + lift, y])} rotation={[0, f(37.7) * 6.28, 0]} />;
   });
 }
+const OPEN = [[4.3, 7.1, 5.6, 6.1], [0.4, 3, 0.8, 5.2], [3.7, 6.3, 0.8, 5.0]], inPen = [7.7, 9.7, 6.62, 7.05], inC = [7.1, 9.5, 4.2, 6.1];
+const spread = k => OPEN[k % 6 === 0 ? 0 : k % 2 ? 1 : 2]; // a few on the apron, the rest in the two open paddocks
+
+// Small mesh pen on four corner posts: solid boards low, wire above, roof over the back part.
+function Pen({ r, h, low = 0, base = 0, map = FINE, roof, roofMat }) {
+  const c = [[r.x0, r.y0], [r.x1, r.y0], [r.x1, r.y1], [r.x0, r.y1]];
+  return <>{c.map(([x, y], k) => { const [p, q] = c[(k + 1) % 4], face = (a, b, m) => ({ map: m, pts: [[x, a, y], [p, a, q], [p, b, q], [x, b, y]] }); return <group key={k}>
+      <Pole a={[x, 0, y]} b={[x, h + 0.02, y]} r={0.028} />{[base + 0.02, h].map(z => <Pole key={z} a={[x, z, y]} b={[p, z, q]} r={0.02} />)}
+      {low > 0 && <Face {...face(base, base + low)} color={PALE} />}<Face {...face(base + low, h, map)} color="#dfe6e9" mat={mesh} /></group>; })}
+    {roof && <Face map={roofMat ? RIB : FROND} color={roofMat ? LOOK.roof : '#ffffff'} mat={roofMat ? { metalness: 0.2, roughness: 0.75 } : { roughness: 1 }} pts={[[roof[0], h + 0.05, r.y0 - 0.1], [roof[1], h + 0.05, r.y0 - 0.1], [roof[1], h + 0.22, r.y1 + 0.1], [roof[0], h + 0.22, r.y1 + 0.1]]} />}</>;
+}
+// Brooder first, then the pens for breeding, and the birds of the bamboo build.
+function BreedingCorner({ o }) {
+  const b = BROODER, h = HALFWAY, p = BREED_PEN, n = NIGHT_BOX, mx = (b.x0 + b.x1) / 2, my = (b.y0 + b.y1) / 2;
+  return <>
+    <G name="Brooder" tag="1" s={6} from={1.6}>
+      <Pen r={b} h={0.95} low={0.4} roof={[mx, b.x1 + 0.12]} roofMat />
+      <Box at={[mx, 0.05, my]} size={[b.x1 - b.x0 - 0.05, 0.08, b.y1 - b.y0 - 0.05]} color="#d9bd7c" />
+      <Bar a={[mx - 0.25, 0.92, my]} b={[mx - 0.25, 0.68, my]} r={0.006} color="#444" /><mesh position={W([mx - 0.25, 0.62, my])}><coneGeometry args={[0.13, 0.13, 16, 1, true]} /><Mat color="#b5342b" side={THREE.DoubleSide} /></mesh><mesh position={W([mx - 0.25, 0.57, my])}><sphereGeometry args={[0.045, 10, 8]} /><Mat color="#ffcf7a" emissive="#ff9d2e" emissiveIntensity={1.6} /></mesh>
+    </G>
+    <G name="Halfway_Pen" tag="2" s={9} from={1.6}><Pen r={h} h={0.95} low={0.25} roof={[(h.x0 + h.x1) / 2, h.x1 + 0.1]} /></G>
+    <G name="Breeding_Pen" tag="3" s={9} from={-1.6}>
+      {[[[p.x0, p.y0], [p.x0, p.y1]], [[p.x0, p.y1], [p.x1, p.y1]], [[p.x1, p.y1], [p.x1, p.y0]]].map(([a, c], k) => <Fence key={k} a={a} b={c} h={1.5} gap={2.4} post={0.028} color={OLD} wired net />)}
+      {[[[p.x0, p.y0], [p.x0, p.y1]], [[p.x0, p.y1], [p.x1, p.y1]], [[p.x1, p.y1], [p.x1, p.y0]]].map(([a, c], k) => <Face key={k} map={FINE} color="#dfe6e9" mat={mesh} pts={[[a[0], 0, a[1]], [c[0], 0, c[1]], [c[0], 0.45, c[1]], [a[0], 0.45, a[1]]]} />)}
+      <Hurdle a={[7.75, RANGE_TOP]} b={[8.65, RANGE_TOP]} open />
+    </G>
+    <G name="Night_Box" tag="4" s={9} from={1.6}>
+      <Pen r={n} h={1.35} base={0.5} roof={[n.x0 - 0.12, n.x1 + 0.12]} roofMat />
+      {[...Array(12)].map((_, k) => <Box key={k} at={[n.x0 + 0.07 + k * 0.133, 0.5, (n.y0 + n.y1) / 2]} size={[0.07, 0.03, n.y1 - n.y0]} color={LOOK.bamboo} />)}
+      {[0.3, 0.62].map(k => <Pole key={k} a={[n.x0, 0.8, n.y0 + k]} b={[n.x1, 0.8, n.y0 + k]} r={0.022} />)}<Box at={[n.x0 + 0.25, 0.27, n.y0 - 0.22]} size={[0.3, 0.03, 0.75]} rot={[0.72, 0, 0]} color={PALE} />
+    </G>
+    <G name="Incubator" tag="5" s={8} from={1.2}>
+      <Box at={[8.9, 0.6, 11.1]} size={[1.3, 0.05, 0.6]} color={PALE} />{[[8.3, 10.85], [9.5, 10.85], [8.3, 11.35], [9.5, 11.35]].map(([x, y]) => <Bar key={x + '-' + y} a={[x, 0, y]} b={[x, 0.6, y]} r={0.025} color={WOOD} />)}
+      <Box at={[8.7, 0.7, 11.1]} size={[0.62, 0.14, 0.44]} color="#e8e4d8" /><Box at={[8.7, 0.85, 11.1]} size={[0.6, 0.14, 0.42]} color="#f3d77a" mat={{ transparent: true, opacity: 0.45, emissive: '#ffb93c', emissiveIntensity: 0.35 }} />
+      <mesh position={W([8.7, 0.8, 11.1])}><primitive object={EGGS} attach="geometry" /><Mat color="#c98f5e" /></mesh>
+      <Box at={[9.3, 0.74, 11.1]} size={[0.3, 0.22, 0.2]} color="#2f3b46" /><Bar a={[9.15, 0.68, 11.0]} b={[9.0, 0.68, 11.0]} r={0.008} color="#c8342b" />
+    </G>
+    <G name="Chicks" s={8} from={0.5}><Birds name="Chick" n={PLAN.chicks} where={() => [b.x0 + 0.12, b.x1 - 0.15, b.y0 + 0.12, b.y1 - 0.12]} geo={chickGeo} mat={down} lift={0.09} /></G>
+    <G name="Halfway_Chicks" s={9} from={0.5}><Birds name="Halfway_Chick" seed={40} n={Math.round(PLAN.tray * PLAN.hatch)} where={() => [h.x0 + 0.15, h.x1 - 0.15, h.y0 + 0.12, h.y1 - 0.12]} geo={young} size={0.5} /></G>
+    <G name="Growing" s={9} from={0.5}><Birds name="Young" seed={70} n={PLAN.chicks} where={spread} geo={young} size={0.75} /></G>
+    <G name="Rooster" s={9} from={0.7}><Birds name="Rooster" seed={9} n={1} where={() => [8.1, 8.5, 5.9, 6.1]} geo={rooster} size={1.2} /></G>
+    <G name="Hens" s={9} from={0.7}><Birds name="Hen" n={o.hens} where={k => (k < o.hens - PLAN.breeders ? spread(k) : k % 2 ? inPen : inC)} /></G>
+  </>;
+}
+const EGGS = mergeGeometries([...Array(PLAN.tray)].map((_, k) => new THREE.SphereGeometry(0.026, 7, 5).scale(1, 1.2, 1).translate(((k % 8) - 3.5) * 0.067, 0, (Math.floor(k / 8) - 2) * 0.075)));
 
 function House({ o }) {
   const { x0, y0, y1, plate, curb } = COOP, x1 = o.x1, w = x1 - x0, xm = (x0 + x1) / 2;
@@ -241,11 +287,11 @@ function Lot({ o }) {
         <Face map={std ? RIB : FROND} color={std ? '#dfe5e8' : '#ffffff'} mat={!std ? { roughness: 1 } : { metalness: 0.3, roughness: 0.5, transparent: true, opacity: 0.85 }} pts={[[7.75, 1.28, 0.4], [10, 1.28, 0.4], [10, 1.06, 2], [7.75, 1.06, 2]]} />
       </G>
       <G name="Feed_Drum" tag="M" s={6} from={1.6}><Box at={[1.5, 0.08, 9.35]} size={[0.7, 0.1, 0.7]} color={WOOD} /><Cyl at={[1.5, 0.5, 9.35]} r={0.25} h={0.74} color="#3c4a55" /><Cyl at={[1.5, 0.9, 9.35]} r={0.27} h={0.06} color="#d9dde1" /></G>
-      <G name="Sick_Pen" tag="Q" s={6} from={1.6}>
-        {[[8.2, 8.5], [9.8, 8.5], [9.8, 9.7], [8.2, 9.7]].map(([x, y], k, a) => { const [p, q] = a[(k + 1) % 4]; return <group key={k}><Bar a={[x, 0, y]} b={[x, 1, y]} r={0.03} square color={PALE} /><Bar a={[x, 1, y]} b={[p, 1, q]} r={0.025} square color={PALE} /><Face map={HEX} color="#dfe6e9" mat={mesh} pts={[[x, 0, y], [p, 0, q], [p, 1, q], [x, 1, y]]} /></group>; })}
-        <Face map={std ? RIB : FROND} color={std ? '#dfe5e8' : '#ffffff'} mat={!std ? { roughness: 1 } : { metalness: 0.3, roughness: 0.5 }} pts={[[8.9, 1.03, 8.4], [9.9, 1.03, 8.4], [9.9, 1.03, 9.8], [8.9, 1.03, 9.8]]} />
+      <G name="Sick_Pen" tag="Q" s={6} from={1.6}>{(r => <>
+        {[[r.x0, r.y0], [r.x1, r.y0], [r.x1, r.y1], [r.x0, r.y1]].map(([x, y], k, a) => { const [p, q] = a[(k + 1) % 4]; return <group key={k}><Bar a={[x, 0, y]} b={[x, 1, y]} r={0.03} square color={PALE} /><Bar a={[x, 1, y]} b={[p, 1, q]} r={0.025} square color={PALE} /><Face map={HEX} color="#dfe6e9" mat={mesh} pts={[[x, 0, y], [p, 0, q], [p, 1, q], [x, 1, y]]} /></group>; })}
+        <Face map={std ? RIB : FROND} color={std ? '#dfe5e8' : '#ffffff'} mat={!std ? { roughness: 1 } : { metalness: 0.3, roughness: 0.5 }} pts={[[r.x0 - 0.1, 1.03, r.y0 - 0.08], [r.x0 + 0.8, 1.03, r.y0 - 0.08], [r.x0 + 0.8, 1.03, r.y1 + 0.08], [r.x0 - 0.1, 1.03, r.y1 + 0.08]]} /></>)(SICK)}
       </G>
-    <G name="Hens" s={7} from={0.7}><Hens n={o.hens} /></G>
+    {std ? <G name="Hens" s={7} from={0.7}><Birds name="Hen" n={o.hens} where={spread} /></G> : <BreedingCorner o={o} />}
   </>;
 }
 

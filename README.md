@@ -1,6 +1,6 @@
 # Our Chicken Plan
 
-A free-range home for brown egg hens on 100 square metres, in 3D.
+A free-range home on 100 square metres for a flock that breeds itself, in 3D.
 It is a static site: React, react-three-fiber, GSAP and Motion, built with Vite.
 
 - `npm run dev` - live preview while editing.

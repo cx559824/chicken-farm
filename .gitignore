@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# Prices, money and the lot location. Never publish.
+private/

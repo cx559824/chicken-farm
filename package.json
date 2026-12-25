@@ -1,0 +1,30 @@
+{
+  "name": "chicken-farm",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "npm run howto && vite --host",
+    "build": "npm run howto && vite build",
+    "preview": "vite preview --host",
+    "howto": "node scripts/build-howto.mjs",
+    "model": "node scripts/build-model.mjs",
+    "check": "node scripts/check.mjs",
+    "companion": "node private/build-guide.mjs",
+    "check:private": "node private/check.mjs"
+  },
+  "dependencies": {
+    "@gsap/react": "2.1.2",
+    "@react-three/drei": "10.7.9",
+    "@react-three/fiber": "9.8.2",
+    "gsap": "3.15.1",
+    "motion": "15.0.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "6.4.0",
+    "vite": "8.4.6"
+  }
+}

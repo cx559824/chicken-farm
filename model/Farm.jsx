@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { LOOK, SLAB, COOP, APRON, COMPOST, DIVIDERS, RANGE_TOP, FENCE_H, GATE, eaveH, ridgeH, overhang, groundY } from '../src/plan.js';
+import { BANANAS, COCONUTS, LOOK, SLAB, COOP, APRON, COMPOST, DIVIDERS, RANGE_TOP, FENCE_H, GATE, eaveH, ridgeH, overhang, groundY } from '../src/plan.js';
 import { W, V, UP } from '../src/space.js';
 
 const WOOD = '#8a6a48', PALE = '#b8935f', GI = '#aab4bb', CONC = '#b9b4aa', BLUE = '#2f6fb5', LEAF = '#4c8a35';
@@ -82,6 +82,11 @@ const Tree = ({ x, y, h, r, color = LEAF }) => { const g = groundY(y); return <g
   {[[0, 0, 0, 1], [0.6, -0.2, 0.3, 0.7], [-0.5, -0.1, -0.4, 0.75], [0.1, 0.5, -0.2, 0.7]].map(([dx, dh, dy, s], k) => <mesh key={k} position={W([x + dx * r, g + h + dh * r, y + dy * r])} castShadow><icosahedronGeometry args={[r * s, 1]} /><Mat color={color} flatShading /></mesh>)}</group>; };
 const Banana = ({ x, y, h }) => { const g = groundY(y); return <group><Cyl at={[x, g + h / 2, y]} r={0.08} r2={0.055} h={h} color="#8fa35a" />
   {[0, 1, 2, 3, 4, 5].map(k => <group key={k} position={W([x, g + h, y])} rotation={[0, (k * Math.PI) / 3, 0]}><mesh position={[0.42, 0.14, 0]} rotation={[0, 0, -0.35]} scale={[0.5, 0.02, 0.14]} castShadow><sphereGeometry args={[1, 12, 8]} /><Mat color="#5fa03c" /></mesh></group>)}</group>; };
+
+// A tall palm: leaning trunk, drooping fronds, a few nuts.
+const Coconut = ({ x, y, h }) => <group><Bar a={[x - 0.5, 0, y]} b={[x, h, y]} r={0.13} color="#8b7a63" />
+  {[...Array(11)].map((_, k) => <group key={k} position={W([x, h, y])} rotation={[0, k * 2.4, 0]}>{[[0.95, 0.42, 0.35, 1.05], [2.45, 0.3, -0.55, 0.95]].map(([d, u, t, s], j) => <mesh key={j} position={[d, u - (k % 3) * 0.22, 0]} rotation={[0, 0, t]} scale={[s, 0.03, 0.34]} castShadow><sphereGeometry args={[1, 8, 6]} /><Mat color={k % 2 ? '#5d8f3a' : '#6f9c40'} /></mesh>)}</group>)}
+  {[0, 1, 2, 3].map(k => <mesh key={k} position={W([x + Math.cos(k * 1.6) * 0.24, h - 0.22, y + Math.sin(k * 1.6) * 0.24])}><sphereGeometry args={[0.15, 8, 6]} /><Mat color="#8a7a35" /></mesh>)}</group>;
 
 function Net({ x0, x1, y0, y1, h, frond }) {
   return <>{[[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => <Bar key={x + '-' + y} a={[x, groundY(y), y]} b={[x, h, y]} r={0.03} color={frond ? OLD : PALE} />)}
@@ -165,6 +170,7 @@ function House({ o }) {
       {!bam && [[eS, eaveH], [eN, eaveH]].map(([y, h]) => <Face key={y} map={RIB} color="#dfe5e8" mat={{ metalness: 0.35, roughness: 0.45 }} pts={[[R0, h + up, y], [R1, h + up, y], [R1, ridgeH + up, MID], [R0, ridgeH + up, MID]]} />)}
       <Bar a={[R0, ridgeH + up + 0.06, MID]} b={[R1, ridgeH + up + 0.06, MID]} r={0.06} color={bam ? LOOK.roof : GI} />
     </G>
+    {bam && <G name="Frond_Roof_Mat" tag="R" s={6} from={1.5}><Face map={FROND} color="#ffffff" mat={{ roughness: 1 }} pts={[[R0 + 0.1, eaveH + up + 0.05, eN], [R1 - 0.1, eaveH + up + 0.05, eN], [R1 - 0.1, ridgeH + up + 0.02, MID + 0.12], [R0 + 0.1, ridgeH + up + 0.02, MID + 0.12]]} /></G>}
     {bam && <G name="Storm_Ropes" tag="Y" s={4} from={1.5}>{[R0 + 0.25, R1 - 0.25].map(x => <group key={x}>
       {[[[x, groundY(4.55), 4.55], [x, eaveH + 0.12, eS]], [[x, eaveH + 0.12, eS], [x, ridgeH + 0.17, MID]], [[x, ridgeH + 0.17, MID], [x, eaveH + 0.12, eN]], [[x, eaveH + 0.12, eN], [x, 0, 9.94]]].map(([a, b], k) => <Bar key={k} a={a} b={b} r={0.014} color="#f0e6c8" />)}
       {[4.55, 9.92].map(y => <Cyl key={y} at={[x, groundY(y) + 0.04, y]} r={0.06} h={0.12} color="#6b6f73" />)}</group>)}</G>}
@@ -224,8 +230,10 @@ function Lot({ o }) {
       <G name="Apron_Dust_Bath" tag="V" s={6}><Ground {...APRON} lift={0.012} color="#d6c394" /><Box at={[3.45, 0.04, 5.85]} size={[1.3, 0.09, 0.7]} color="#a8875a" /></G>
       <G name="Shade_Trees" tag="T" s={6} from={-2.4}>
         <Net x0={0.4} x1={2.9} y0={2.4} y1={4.9} h={1.95} frond={!std} /><Net x0={7.1} x1={9.6} y0={2.9} y1={5.4} h={1.95} frond={!std} />
-        <Tree x={0.7} y={1.7} h={2.3} r={0.5} color="#7fae4a" /><Tree x={5} y={1.1} h={1.1} r={0.42} color="#3f7d2f" /><Tree x={7.3} y={2.0} h={2.4} r={0.5} color="#7fae4a" /><Banana x={1.15} y={0.75} h={1.5} /><Banana x={1.75} y={0.62} h={1.1} />
+        <Tree x={std ? 0.7 : 2.9} y={std ? 1.7 : 2.0} h={2.3} r={0.5} color="#7fae4a" /><Tree x={5} y={1.1} h={1.1} r={0.42} color="#3f7d2f" /><Tree x={7.3} y={2.0} h={2.4} r={0.5} color="#7fae4a" />{std && <><Banana x={1.15} y={0.75} h={1.5} /><Banana x={1.75} y={0.62} h={1.1} /></>}
       </G>
+      {!std && <G name="Banana_Grove" tag="A" s={6} from={-2.4}>{BANANAS.map(([x, y, h]) => <group key={x}><Banana x={x} y={y} h={h} /><Cyl at={[x, groundY(y) + 0.06, y]} r={0.34} h={0.12} color="#8b6b45" seg={12} /></group>)}</G>}
+      {!std && <G name="Coconut_Trees" tag="I" s={0}>{COCONUTS.map(([x, y, h]) => <Coconut key={x} x={x} y={y} h={h} />)}</G>}
       <G name="Compost_Bay" tag="K" s={6} from={1.6}>
         {[[COMPOST.x0, COMPOST.y0], [COMPOST.x1, COMPOST.y0], [COMPOST.x0, COMPOST.y1], [COMPOST.x1, COMPOST.y1]].map(([x, y]) => <Bar key={x + '-' + y} a={[x, groundY(y), y]} b={[x, y > 1 ? 1.05 : 1.25, y]} r={0.035} />)}
         <Box at={[8.9, 0.18, COMPOST.y0]} size={[2, 0.6, 0.05]} color={PALE} /><Box at={[COMPOST.x0, 0.18, 1.2]} size={[0.05, 0.6, 1.2]} color={PALE} /><Box at={[COMPOST.x1, 0.18, 1.2]} size={[0.05, 0.6, 1.2]} color={PALE} /><Box at={[8.9, 0.18, COMPOST.y1]} size={[2, 0.6, 0.05]} color={PALE} />

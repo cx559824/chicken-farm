@@ -22,6 +22,7 @@ function planSvg(o) {
   ${[...Array(o.roosts.n)].map((_, i) => `<path d="M${X(o.roosts.x0 + i * o.roosts.step)} ${Y(o.roosts.y0)}V${Y(o.roosts.y0 + o.roosts.len)}" stroke="#8a6a48" stroke-width="3"/>`).join('')}
   ${o.feeders.map(([x, y]) => `<circle cx="${X(x)}" cy="${Y(y)}" r="9" fill="#c8342b"/>`).join('')}
   ${o.popholes.map(x => box(x, x + 1, H.y0 - 0.06, H.y0 + 0.06, '#e5a21a')).join('')}
+  ${o === L ? P.BANANAS.map(([x, y]) => `<circle cx="${X(x)}" cy="${Y(y)}" r="15" fill="#5fa03c" opacity=".75"/>`).join('') : ''}
   ${box(C.x0, C.x1, C.y0, C.y1, '#8a6a48')}<circle cx="${X(o.drumX)}" cy="${Y(7)}" r="${0.29 * k}" fill="#2f6fb5"/>${box(8.2, 9.8, 8.5, 9.7, '#fff', 'stroke="#8a6a48" stroke-width="2"')}<circle cx="${X(1.5)}" cy="${Y(9.35)}" r="${0.27 * k}" fill="#59636c"/>${box(0.4, 0.85, 7.6, 8.2, '#6fb7d8')}
   ${box(0.7, 9.8, 0.14, 0.4, '#7fb0b5')}<circle cx="${X(0.45)}" cy="${Y(0.4)}" r="17" fill="#8d8f8a"/>
   ${[d1, d2].map(x => `<path d="M${X(x)} ${Y(0)}V${Y(A.y0)}" stroke="#6b5a3f" stroke-width="2" stroke-dasharray="3 3"/>`).join('')}
@@ -49,6 +50,26 @@ function sectionSvg() {
   ${t(7.6, 0.72, 'Perch')}${t(9.03, 1.45, 'Nests')}${t(7.6, 1.6, 'Open mesh on both long sides')}${t(7.6, 0.28, '')}${t(8.35, 2.98, 'GI roof, 22 degrees', 'end')}${t(5.0, 2.1, 'Gutter')}${t(5.85, 0.1, 'Apron')}${t(10.2, -0.35, 'North', 'start')}${t(4.75, -0.35, 'South')}</svg>`;
 }
 export const part = {
+  own: `<p><b>Build the frame from our bamboo, shade it with our coconut fronds, and rest the ground under our bananas.</b> Buy only what the land cannot give: metal wire, net, used roof sheets, cement, borax and the hens.</p>
+<h3>The recommended build</h3>
+${table(['Part', 'Use', 'Why'], [
+  ['House frame, perches, gates, fence strips', 'Our bamboo', 'Strong, light, and the biggest saving'],
+  ['Roof of the night house', 'Used GI sheets', 'Clean drinking water, no rats. Coconut leaf turns brittle and breaks up in wind and rain'],
+  ['Heat mat on the north slope, hot months only', 'Our coconut fronds', 'Cools the metal. The gutter is on the south slope, so the water stays clean'],
+  ['Shade frames, compost roof, sick pen roof', 'Our coconut fronds', 'Easy to replace when they rot'],
+  ['Floor and nest bedding', 'Dried husk dust, chopped dry banana leaves', 'Replaces rice hull'],
+  ['Paddock A', 'Five of our banana suckers', 'Shade, and they feed on the manure'],
+  ['Walls and skirt of the night house', 'Bought metal wire', 'Nothing we grow stops a rat or a musang']])}
+<h3>From the bamboo</h3>
+${list([`<b>How much:</b> ${P.poles(P.CUTS.house) + P.poles(P.CUTS.outside)} poles of 6 m, so about ${P.CULMS} full-grown stems at two poles each. A mature clump holds 10 to 40 stems and only some are ripe, so expect to cut from two or three clumps. Count the ripe ones before you plan the rest.`, `<b>If there are not enough:</b> keep the thick ones for the ${P.poles(P.CUTS.house)} house poles and use thin tops outside, or buy the difference.`, '<b>Which:</b> 3 years or older, from the inside of the clump. Leave the young outer stems, they are the next harvest.', '<b>When:</b> the dry months. Cut just above a low node, so the stump holds no water.', '<b>Then:</b> soak the house poles in borax and boric acid. The steps are in the next section.'])}
+<h3>From the coconut trees</h3>
+${list(['<b>Fronds:</b> about 15 to 25 for everything here (our estimate). A palm drops about one a month, so start a pile now. Use fallen or browning ones. Taking green fronds costs you nuts.', '<b>Weaving:</b> split the frond down the middle, weave the leaflets, lap each row over half of the one below. Expect to redo it every year or two.', '<b>Husk dust and fibre:</b> dry it in the sun until it runs through your fingers, then spread it 8 cm deep. Cut the fibre shorter than a finger, because long strands wrap around legs. Throw out any that is wet or mouldy.', '<b>Grated coconut left from making gata:</b> a treat, not a feed. Give it the same day or dry it in the sun that day. Keep it under one cup of dried waste a day for 24 hens, about 5% of the feed. Never sour, never mouldy. Trials with hens used dried coconut meal at up to 15%, but kitchen waste has less protein.', '<b>Coconut lumber:</b> this build needs none. Cutting any coconut tree, even on your own land, needs a permit first from the Philippine Coconut Authority. It is given for reasons such as old age, disease or storm damage.'])}
+<div class="note warn"><b>Falling nuts and fronds.</b> A nut can kill a person or a hen, and a frond can tear the net and roof. Keep the house, gate, nests and run at least ${P.CLEAR} m from any coconut trunk. If the only free ground is closer, move the farm or have the nuts and old fronds taken down on a schedule.</div>
+<h3>From the bananas</h3>
+${list(['<b>A resting paddock that feeds itself:</b> put five suckers in paddock A. Hens drop manure there for four weeks, then it rests for two while the bananas use it.', '<b>Protect the young ones:</b> a ring of husks and a split bamboo cage until they stand 1.5 m tall. Hens dig up roots and eat young leaves.', '<b>Shade:</b> suckers give none for months, so the frond frame stays until they do.', '<b>Leaves:</b> chop them fresh, up to about 1 kg a day for 24 hens. In one Brazilian trial hens given 40 g each a day laid as well as the others, had darker yolks, and carried fewer worms.', '<b>Trunk:</b> mostly water and fibre. Slice it thin, ferment it 2 to 3 days in a covered pail with a little molasses, and give one handful for the flock. We found no trial of it with laying hens, so do not cut the layer feed for it.', '<b>Before a storm:</b> cut the big leaves off, or the plants fall on the net.', '<b>Compost</b> goes back to the bananas once it is dark and cool.'])}
+<h3>One pest to watch</h3>
+<p>The rhinoceros beetle kills coconut trees, and it breeds in manure, compost and rotting coconut trunks. Turn the heap every two weeks, take out the fat white grubs, and leave no dead trunk lying around.</p>
+`,
   bamboo: `<p><b>Yes, it works, and it is a normal way to build here.</b> One rule makes it safe: <b>net is for the day, metal wire is for the night.</b> Plastic net on the boundary and the paddocks is fine, because the hens are inside the house after dark. The night house itself needs metal wire on every wall.</p>
 <h3>What stops what</h3>
 ${table(['', 'Plastic (PE) poultry net', 'Fishing net', 'GI chicken wire, 1 in', 'Welded mesh, 1/2 in'], [
@@ -74,7 +95,7 @@ ${table(['', 'Used GI sheets', 'Nipa', 'Cogon'], [['Lasts', 'Depends on the shee
 <h3>Tying down a light house</h3>
 ${list([`Four footings weigh about ${Math.round(P.footingKg(L) / 10) * 10} kg. A 100 kph gust can lift the roof with about ${Math.round(P.uplift(100) / 100) / 10} tonnes. Weight alone does not hold it.`, '<b>One chain:</b> purlin, rafter, plate, post, footing bar, joined with doubled tie wire at every step.', '<b>Two ropes over the roof</b> to four anchors. Each anchor is a stone or block the size of a rice cooker, tied and buried 60 cm deep.', '<b>Curtain up, sides open.</b> Wind should blow through, not push.', '<b>Even so, this house will not survive a strong typhoon.</b> Move the hens at Signal 2. Bamboo is quick to rebuild, a flock is not.'])}
 `,
-  figs: `<div class="two"><figure>${planSvg(L)}<figcaption>Bamboo and net: one 2.4 m bay, 24 hens. Metres.</figcaption></figure><figure>${planSvg(S)}<figcaption>Standard: two bays, 36 hens. Same lot, same fence line.</figcaption></figure></div>
+  figs: `<div class="two"><figure>${planSvg(L)}<figcaption>Bamboo and net: one 2.4 m bay, 24 hens, five bananas in paddock A. Metres.</figcaption></figure><figure>${planSvg(S)}<figcaption>Standard: two bays, 36 hens. Same lot, same fence line.</figcaption></figure></div>
 <figure class="mid">${sectionSvg()}<figcaption>Section through the house, looking east. Sizes are the same for both builds. Bamboo posts stand on a 20 cm plinth.</figcaption></figure>
 `,
   why: `<h3>Why it is drawn this way</h3>

@@ -4,9 +4,9 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "npm run howto && vite --host",
+    "dev": "npm run howto && vite",
     "build": "npm run howto && vite build",
-    "preview": "vite preview --host",
+    "preview": "vite preview",
     "howto": "node scripts/build-howto.mjs",
     "model": "node scripts/build-model.mjs",
     "check": "node scripts/check.mjs",

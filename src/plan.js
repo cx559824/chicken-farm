@@ -75,10 +75,22 @@ export function concrete() { // 1 cement : 2 sand : 4 gravel takes about 9 bags 
 }
 const mix = concrete(), inPoles = poles(CUTS.house), outPoles = poles(CUTS.outside);
 
+// What the family already grows. These lines of the bamboo build cost nothing but work.
+export const OWN = {
+  'Bamboo poles for the house, 6 m, 8 to 10 cm thick': 'our bamboo',
+  'Bamboo poles for outside, 6 m': 'our bamboo',
+  'Coconut fronds for shade': 'our coconut trees',
+  'Rice hull bedding': 'dried coconut husk dust and dry banana leaves instead',
+};
+export const CULMS = Math.ceil((inPoles + outPoles) / 2); // one full-grown stem gives about two good 6 m poles
+export const BANANAS = [[0.8, 0.8, 2.1], [2.45, 0.85, 1.7], [1.6, 1.75, 1.9], [0.75, 5.65, 2.0], [1.95, 5.6, 1.6]]; // [x, y, height], all in paddock A
+export const COCONUTS = [[-6.2, 6.2, 4.4], [12.4, 15.7, 4.8]]; // [x, y, height], drawn as an example of a safe distance
+export const CLEAR = 6; // a crown reaches about 4.5 m from the trunk, plus room for a nut that bounces
+
 // Colours of the bamboo build, used by the model and by the legend on the page.
-export const LOOK = { bamboo: '#d9b25f', net: '#2fa36b', wire: '#cfd6da', cement: '#b9b4aa', roof: '#a9826a' };
+export const LOOK = { bamboo: '#d9b25f', net: '#2fa36b', wire: '#cfd6da', cement: '#b9b4aa', roof: '#a9826a', frond: '#8f9a4c', banana: '#5fa03c' };
 export const MADE_OF = [
-  ['bamboo', 'Bamboo', 'frame, perches, gates, low fence strips'], ['net', 'Plastic net', 'boundary and paddocks, day use only'], ['wire', 'Metal wire', 'all walls of the night house, and a skirt on the ground'],
+  ['bamboo', 'Our bamboo', 'frame, perches, gates, low fence strips'], ['frond', 'Our coconut fronds', 'shade frames, small roofs, a heat mat on the house'], ['banana', 'Our bananas', 'shade and greens in paddock A'], ['net', 'Plastic net', 'boundary and paddocks, day use only'], ['wire', 'Metal wire', 'all walls of the night house, and a skirt on the ground'],
   ['cement', 'Cement', 'four footings and a slab under the perches'], ['roof', 'Used roof sheets', 'ten good second-hand sheets'],
 ];
 
@@ -112,7 +124,7 @@ export const MATERIALS = [
     ['Ordinary plywood, 6.5 mm', 'sheet', 1, 2, 'Nest boxes, 35 cm each way: 6 or 8 of them.'],
     ['Hinges, bolts, padlock', 'lot', 1, 1.5, 'Door, nest lid, popholes.'],
     ['Trapal storm curtain', 'pc', 1, 1, 'Rolls down on the rain side.'],
-    ['Rice hull bedding', 'sack', 5, 9, '8 cm deep.'],
+    ['Rice hull bedding', 'sack', 5, 9, '8 cm deep. Bamboo build: use sun-dried husk dust and chopped dry banana leaves.'],
   ] },
   { group: 'Fence, paddocks, shade', items: [
     ['Cyclone wire, 5 ft x 10 m, gauge 12', 'roll', 0, 4, '40 m around.'],
@@ -122,7 +134,7 @@ export const MATERIALS = [
     ['GI pipe, 1 1/2 in, schedule 20, 6 m', 'pc', 0, 6, 'Cut in 3: 1.5 m above ground, 0.5 m in concrete.'],
     ['Kakawate (madre de cacao) live posts', 'pc', 24, 0, 'Cut from neighbours. They root, shade and do not rot.'],
     ['Main gate and hurdle hardware', 'lot', 1, 1, ''],
-    ['Coconut fronds for shade', 'lot', 1, 0, 'Laid over the leftover net on two bamboo frames.'],
+    ['Coconut fronds for shade', 'lot', 1, 0, 'Fallen ones, woven. Over the leftover net on two bamboo frames, on the compost bay and sick pen, and as a mat on the north roof.'],
     ['Shade net, 8 ft x 30 m roll', 'roll', 0, 1, ''],
     ['Trees and cuttings', 'lot', 1, 1, 'Malunggay cuttings, banana suckers, one calamansi.'],
   ] },
@@ -177,7 +189,7 @@ export const footingKg = (o = OPTS.lean) => (o.bays + 1) * 2 * 0.3 * 0.3 * 0.6 *
 
 // d is one text for both builds, or [bamboo, standard].
 const STAGE_TEXT = [
-  { t: 'Survey', wk: 'Week 1', d: 'Clear the lot. Find north and the fall of the ground. Set the four corners, square them with 6-8-10 triangles and check that both diagonals read 14.14 m. Run string lines for the house and the paddocks.' },
+  { t: 'Survey', wk: 'Week 1', d: 'Clear the lot. Find north and the fall of the ground. Set the four corners, square them with 6-8-10 triangles and check that both diagonals read 14.14 m. Look up as well: no coconut crown may hang over the house, the gate or the run. Run string lines for the house and the paddocks.' },
   { t: 'Site prep', wk: 'Week 2', d: 'Strip weeds and topsoil under the house and keep the topsoil for the range. Build the pad 20 cm above the ground around it. Cut the shallow drain along the south side. Sow grass now so it has weeks to root.' },
   { t: 'Posts', wk: 'Week 2 to 3', d: ['Four footings, 30 x 30 x 60 cm, each with a plinth 20 cm above the ground and a hooked bar sticking up. The bamboo post slides over the bar and its bottom joint is filled with mortar. Bamboo never touches soil. Pour the thin slab where the perches will be. Plant live kakawate fence posts every 1.7 m.', 'Dig six footings, 30 x 30 x 60 cm. Cast hooked bars in them so the posts sit on concrete, not in soil. Plumb each post both ways. Set GI fence pipes every 2.5 m.'] },
   { t: 'Frame', wk: 'Week 3', d: ['Treated bamboo. Cut a saddle in the top of each post so the plate sits in it, bolt it, then lash over the bolt. Cut every end just past a node. Drill first, never nail bare bamboo, or it splits. Then ties, ridge, rafters at 22 degrees, and a brace in every corner.', 'Top plates level at 2.4 m, cross ties, ridge, then rafters at 22 degrees. Strap every joint from rafter to plate to post to footing. In typhoon country this chain matters more than anything else in the house.'] },
@@ -196,7 +208,7 @@ export function parts(o = OPTS.lean) {
   return [
   { group: 'Night house', items: [
     { tag: 'H', name: 'Night house', at: [mid, 3.05, 7.6], stage: 3, r: 4, d: `${f(w)} x 2.4 m, ${f(a.coop)} sqm for ${o.hens} hens. ${lean ? 'Treated bamboo frame on concrete feet, metal wire on every wall. It is the west half of the full house, and a second bay can join it later.' : 'The long side runs east to west, so the low sun stays off the side walls.'} The north and south walls are open mesh, so both the northeast and southwest winds blow straight through.` },
-    { tag: 'R', name: 'Roof', at: [o.roofX1 - 0.4, 2.5, 6.6], stage: 4, r: 4, d: `Gable at 22 degrees, ${o.sheets * 2} ${lean ? 'used' : 'new'} GI sheets of 8 ft with no cutting. ${lean ? 'Used sheets beat nipa here: they last longer, hold no rats, and give clean rainwater.' : ''} The eaves reach ${f(overhang, 2)} m past the walls, which keeps rain off the bedding and shades the apron. Eave edge at ${f(eaveH, 2)} m, ridge at ${f(ridgeH, 2)} m.` },
+    { tag: 'R', name: 'Roof', at: [o.roofX1 - 0.4, 2.5, 6.6], stage: 4, r: 4, d: `Gable at 22 degrees, ${o.sheets * 2} ${lean ? 'used' : 'new'} GI sheets of 8 ft with no cutting. ${lean ? 'Used sheets beat nipa here: they last longer, hold no rats, and give clean rainwater. In the hot months a frond mat on the north slope cools it, and the gutter side stays bare. Take the mat off before the rains.' : ''} The eaves reach ${f(overhang, 2)} m past the walls, which keeps rain off the bedding and shades the apron. Eave edge at ${f(eaveH, 2)} m, ridge at ${f(ridgeH, 2)} m.` },
     { tag: 'N', name: 'Nest boxes', at: [o.nests.x0 + (o.nests.cols * o.nests.size) / 2, 1.35, 9.1], stage: 6, r: 2.8, d: `${nests} boxes, 35 x 35 cm, two rows of ${o.nests.cols}. They hang outside the north wall with a lid, so you collect eggs from the back walk without going in.` },
     { tag: 'P', name: 'Perches', at: [ro.x0 + (ro.n - 1) * ro.step / 2, 0.95, 7.9], stage: 6, r: 2.8, d: `${ro.n} ${lean ? 'bamboo ' : ''}bars of 2.1 m, 60 cm up and 36 cm apart. That is ${f((ro.n * ro.len * 100) / o.hens, 0)} cm for each hen, and the standard asks 31.` },
     { tag: 'F', name: 'Feeders', at: [o.feeders[1][0], 0.8, o.feeders[1][1]], stage: 6, r: 2.4, d: `${o.feeders.length} hanging feeders. Set the rim at the height of the hens' backs so they spill less. Feed inside the house only, so wild birds and rats get none.` },
@@ -205,10 +217,11 @@ export function parts(o = OPTS.lean) {
   ] },
   { group: 'Range', items: [
     { tag: 'V', name: 'Dry apron and dust bath', at: [4.0, 0.35, 5.75], stage: 6, r: 3, d: 'A 4.8 x 1.0 m strip of sand and gravel in front of the house, dry where the eaves cover it. Hens still get out when the paddocks are too wet, and one end is a dust bath of sand, soil and wood ash.' },
-    { tag: 'A', name: 'Paddock A', at: [1.5, 0.35, 2.4], stage: 5, r: 4.4, d: `${f(a.A)} sqm. Two paddocks are open and one rests. Move every two weeks, or sooner when grass is shorter than your thumb.` },
+    { tag: 'A', name: lean ? 'Paddock A, the banana grove' : 'Paddock A', at: [1.5, 0.35, 2.4], stage: 5, r: 4.4, d: `${f(a.A)} sqm. ${lean ? 'Five banana plants drink up the manure and cool the ground. Put a ring of husks and split bamboo around each young one, or the hens dig it out. ' : ''}Two paddocks are open and one rests. Move every two weeks, or sooner when grass is shorter than your thumb.` },
     { tag: 'B', name: 'Paddock B', at: [5, 0.3, 2.6], stage: 5, r: 4.4, d: `${f(a.B)} sqm, straight out from the house.` },
     { tag: 'C', name: 'Paddock C', at: [8.7, 0.35, 5.9], stage: 5, r: 4.4, d: `${f(a.C)} sqm after the compost bay is taken out.` },
-    { tag: 'T', name: 'Trees and shade net', at: [1.7, 2.15, 3.8], stage: 6, r: 4.5, d: 'Hens will not cross open ground if they fear hawks. ' + (lean ? 'Coconut fronds over net on bamboo frames' : 'Nets on bamboo poles') + ' give shade now. Malunggay, banana and calamansi take over later and feed the birds and you.' },
+    { tag: 'T', name: lean ? 'Shade' : 'Trees and shade net', at: [1.7, 2.15, 3.8], stage: 6, r: 4.5, d: 'Hens will not cross open ground if they fear hawks. ' + (lean ? 'Woven coconut fronds on bamboo frames' : 'Nets on bamboo poles') + ' give shade now. Malunggay, banana and calamansi take over later and feed the birds and you.' },
+    ...(lean ? [{ tag: 'I', name: 'Coconut trees', at: [COCONUTS[0][0], 2.4, COCONUTS[0][1]], stage: 0, r: 7, d: `They give fronds for shade, husks for bedding and coconut waste for a small treat. They must not stand over the farm: a falling nut can kill. Keep the house, gate and run at least ${CLEAR} m from any trunk. The trees drawn here only show that distance. Never cut one without a permit from the Philippine Coconut Authority.` }] : []),
   ] },
   ...(lean ? [{ group: 'Bamboo, net and cement', items: [
     { tag: 'J', name: 'Bamboo joints', at: [o.x1, 2.4, COOP.y0], stage: 3, r: 1.9, d: 'The plate sits in a saddle cut in the post, held by a bolt, then lashed with cord. Tie wire runs on down to the bar in the footing, so wind cannot pull one piece off the next.' },
@@ -222,7 +235,7 @@ export function parts(o = OPTS.lean) {
     { tag: 'G', name: 'Gate and footbath', at: [0.25, 1.65, 7.9], stage: 5, r: 3, d: 'One way in, 1.2 m wide. Step in the footbath and change to the boots that stay here. No visitors who keep other birds.' },
     { tag: 'M', name: 'Feed drum', at: [1.5, 1.2, 9.35], stage: 6, r: 2.6, d: 'One sack at a time in a lidded drum, off the ground. Stale or wet feed stops laying, and spilled feed brings rats.' },
     { tag: 'Q', name: 'Sick pen', at: [9.05, 1.25, 9.1], stage: 6, r: 3, d: 'A small separate pen for a sick bird. If you ever raise chicks, this is the brooder too.' },
-    { tag: 'K', name: 'Compost bay', at: [8.9, 1.35, 1.2], stage: 6, r: 3, d: '2.0 x 1.2 m, roofed, at the low corner and far from the drinking water. Layer manure with dry leaves or rice hull. Closed to the hens, because droppings carry worm eggs.' },
+    { tag: 'K', name: 'Compost bay', at: [8.9, 1.35, 1.2], stage: 6, r: 3, d: '2.0 x 1.2 m, roofed, at the low corner and far from the drinking water. Layer manure with dry leaves or husk. Turn it every two weeks and pick out fat white grubs, because the beetle that kills coconut trees breeds in heaps like this. Closed to the hens, because droppings carry worm eggs.' },
   ] },
   { group: 'Water and drainage', items: [
     { tag: 'W', name: 'Rain drum', at: [o.drumX, 1.75, 7.0], stage: 4, r: 2.8, d: `200 litres on a 60 cm stand, about ${f(r.drumDays, 0)} days of water in hot weather. The south slope alone catches about ${f(r.driestPerDay, 0)} litres a day in the driest average month. Lid on, first dirty rain dumped.` },
@@ -244,9 +257,9 @@ export const dims = (o = OPTS.lean) => [ // [from, to, text], as [x, y]
 ];
 
 export const WEEKS = [
-  ['6 weeks before', 'Bamboo', 'Find mature kawayan tinik poles. Soak them for 2 weeks and dry them in the shade for 3 to 4. Skip this if you buy poles already treated and dry.'],
+  ['6 weeks before', 'Bamboo', `Cut about ${CULMS} ripe stems from our own bamboo, 3 years or older. Mark them first. Soak them for 2 weeks and dry them in the shade for 3 to 4. Start collecting fallen fronds and drying husks.`],
   ['1', 'Paper and pegs', 'Ask the barangay and the town hall if the flock is allowed there. Ask 10 neighbours and 2 stores how many eggs they will take and at what price. Level and square the lot.'],
-  ['2', 'Order and dig', 'Get two written pullet quotes and place a deposit for delivery in week 6. Buy materials. Pad, drain, footings. Sow grass and plant cuttings.'],
+  ['2', 'Order and dig', 'Get two written pullet quotes and place a deposit for delivery in week 6. Buy materials. Pad, drain, footings. Sow grass, move five banana suckers into paddock A, plant cuttings.'],
   ['3', 'Frame and roof', 'Posts, plates, rafters, ties, roof, gutter, storm anchors. Do it in one dry spell.'],
   ['4', 'Close it in', 'Metal wire on the night house, skirt, door, popholes. Then boundary, dividers, gate.'],
   ['5', 'Fit out and rest', 'Nests, perches, feeders, water, bedding. Wash, disinfect, leave empty seven days. Buy the same feed the seller uses.'],

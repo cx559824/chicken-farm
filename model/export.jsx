@@ -6,7 +6,7 @@ import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { OPTS } from '../src/plan.js';
 import Farm from './Farm.jsx';
 
-const save = (name, body) => fetch('/__save/' + name, { method: 'POST', body });
+const save = (name, body) => fetch('/__save/' + name, { method: 'POST', headers: { 'x-save-token': location.hash.slice(1) }, body });
 function Export() {
   const refs = useRef({});
   useEffect(() => { (async () => {

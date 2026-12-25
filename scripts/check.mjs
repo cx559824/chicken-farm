@@ -14,6 +14,10 @@ for (const c of Object.values(P.CUTS)) { const m = c.round.reduce((t, [, len, n]
 assert.equal(P.poles({ round: [['a', 4, 1], ['b', 2, 2], ['c', 3, 1]], split: [['s', 13, 2]] }), 4, 'cutting sum');
 assert(qty('Welded mesh', L) >= wall, 'mesh goes round the house'); assert(qty('Chicken wire, 1 in', L) * 0.9 >= wall * (P.COOP.plate - 0.6) + 2 * 0.5 * 2.4 * (P.ridgeH - P.COOP.plate), 'wire reaches the roof');
 assert(qty('Plastic poultry net', L) * 50 >= 40 + 23, 'net covers boundary and dividers'); assert(P.concrete().m3 > 0.35 && P.concrete().m3 < 0.45);
+// Our own trees: every free line is a real line, bananas stand inside paddock A, and no coconut crown reaches over the lot.
+for (const n of Object.keys(P.OWN)) assert(items.find(i => i[0] === n)?.[2] > 0, 'own material ' + n);
+assert(P.BANANAS.every(([x, y]) => x > 0.5 && x < P.DIVIDERS[0] - 0.5 && y > 0.5 && y < P.RANGE_TOP - 0.5), 'bananas in paddock A');
+for (const [x, y] of P.COCONUTS) assert(Math.hypot(x - Math.min(10, Math.max(0, x)), y - Math.min(10, Math.max(0, y))) >= P.CLEAR, 'coconut tree too close');
 for (const o of Object.values(P.OPTS)) {
   const a = P.areas(o), r = P.rain(o), ro = o.roosts, ne = o.nests, parts = P.parts(o).flatMap(g => g.items);
   assert(near(a.A + a.B + a.C + a.apron + a.coop + a.compost + a.service, 100), 'areas add up to 100 sqm');

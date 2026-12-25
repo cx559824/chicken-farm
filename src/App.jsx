@@ -9,7 +9,7 @@ const VIEWS = [
 ];
 const INSIDE = ['P', 'F', 'D', 'J', 'X'];
 // Parts best seen from another side than the usual southeast.
-const SIDE = { H: [0.75, 0.22, 1], N: [-0.35, 0.55, -1], G: [-1, 0.6, 0.5], M: [-0.9, 0.8, 0.4], Z: [-1, 0.3, 0.6], P: [0.35, 0.75, 1], F: [-0.3, 0.6, 1], D: [-0.5, 0.6, 1], S: [0.2, 0.35, 1], J: [0.8, 0.1, 1], X: [1.2, 0.75, -0.3], U: [1.4, 0.75, -0.2], O: [0.15, 0.3, 1], Y: [-0.25, 0.55, 1] };
+const SIDE = { I: [-0.3, 0.3, 1], H: [0.75, 0.22, 1], N: [-0.35, 0.55, -1], G: [-1, 0.6, 0.5], M: [-0.9, 0.8, 0.4], Z: [-1, 0.3, 0.6], P: [0.35, 0.75, 1], F: [-0.3, 0.6, 1], D: [-0.5, 0.6, 1], S: [0.2, 0.35, 1], J: [0.8, 0.1, 1], X: [1.2, 0.75, -0.3], U: [1.4, 0.75, -0.2], O: [0.15, 0.3, 1], Y: [-0.25, 0.55, 1] };
 const last = stages().length - 1;
 const enter = (x, y, delay) => ({ initial: { opacity: 0, x, y }, animate: { opacity: 1, x: 0, y: 0 }, transition: { duration: 0.45, delay, ease: 'easeOut' } });
 const guideHash = () => (location.hash.startsWith('#guide') ? location.hash.slice(7) || 'top' : null);
@@ -69,7 +69,7 @@ export default function App() {
     </div>
     <motion.header {...enter(0, -20, 0)}>
       <h1>Our Chicken Plan</h1>
-      <p>A free-range home for brown egg hens, built from bamboo, net and a little cement. <a href="#guide">How to build it →</a></p>
+      <p>A free-range home for egg hens, built from our own bamboo and coconut fronds. <a href="#guide">How to build it →</a></p>
     </motion.header>
     <motion.nav id="views" aria-label="Views" {...enter(0, -20, 0.08)}>
       {VIEWS.map((v, i) => <button key={v.name} className={!top && view === i ? 'on' : ''} onClick={() => goto(i)}>{v.name}</button>)}
